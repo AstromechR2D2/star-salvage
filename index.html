@@ -101,6 +101,84 @@ small { color: #a9bbce; }
   let playing = false, invincible = 0;
   let fireTimer = 0, lastTime = 0;
 
+  // Local high-score leaderboard
+let highScores = [];
+
+try {
+  highScores = JSON.parse(
+    localStorage.getItem("starSalvageScores") || "[]"
+  );
+
+  if (!Array.isArray(highScores)) highScores = [];
+} catch(e) {
+  highScores = [];
+}
+
+function saveHighScore() {
+  if(score <= 0) return;
+
+  const qualifies =
+    highScores.length < 5 ||
+    score > highScores[highScores.length - 1].score;
+
+  if(!qualifies) return;
+
+  let initials = prompt(
+    "NEW HIGH SCORE! Enter your initials:",
+    "ACE"
+  );
+
+  if(initials === null) initials = "ACE";
+
+  initials = initials
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0,3) || "ACE";
+
+  highScores.push({
+    name: initials,
+    score: score
+  });
+
+  highScores.sort((a,b) => b.score-a.score);
+  highScores = highScores.slice(0,5);
+
+  try {
+    localStorage.setItem(
+      "starSalvageScores",
+      JSON.stringify(highScores)
+    );
+  } catch(e) {}
+}
+
+function showHighScores() {
+  const list = document.getElementById("scoreList");
+
+  if(highScores.length === 0) {
+    list.textContent = "No scores yet. Start playing!";
+  } else {
+    list.replaceChildren();
+
+    highScores.forEach((entry,i) => {
+      const row = document.createElement("p");
+      row.textContent =
+        `${i+1}. ${entry.name} — ${entry.score}`;
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("leaderboard").style.display =
+    "block";
+}
+
+document.getElementById("showScores").onclick =
+  showHighScores;
+
+document.getElementById("closeScores").onclick = () => {
+  document.getElementById("leaderboard").style.display =
+    "none";
+};
   let best = 0;
   try { best = Number(localStorage.getItem("starSalvageBest")) || 0; }
   catch (e) {}
