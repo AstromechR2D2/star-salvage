@@ -263,18 +263,53 @@ document.getElementById("closeScores").onclick = () => {
 
   document.getElementById("start").addEventListener("click", startGame);
 
+  // Improved iPhone touch controls
+  const activeTouches = new Map();
+
   document.querySelectorAll("[data-control]").forEach(button => {
     const key = button.dataset.control;
 
     button.addEventListener("pointerdown", e => {
       e.preventDefault();
-      button.setPointerCapture(e.pointerId);
-      controls[key] = true;
-    });
 
-    ["pointerup","pointercancel","lostpointercapture"].forEach(event => {
-      button.addEventListener(event, () => controls[key] = false);
+      activeTouches.set(e.pointerId, key);
+      controls[key] = true;
+
+      button.setPointerCapture(e.pointerId);
     });
+  });
+
+  function releaseTouch(e) {
+    const key = activeTouches.get(e.pointerId);
+
+    if (key === undefined) return;
+
+    activeTouches.delete(e.pointerId);
+
+    controls[key] =
+      [...activeTouches.values()].includes(key);
+  }
+
+  window.addEventListener("pointerup", releaseTouch);
+  window.addEventListener("pointercancel", releaseTouch);
+
+  document.querySelectorAll("[data-control]").forEach(button => {
+    button.addEventListener("lostpointercapture", releaseTouch);
+  });
+
+  function resetTouchControls() {
+    activeTouches.clear();
+
+    Object.keys(controls).forEach(key => {
+      controls[key] = false;
+    });
+  }
+
+  window.addEventListener("blur", resetTouchControls);
+  window.addEventListener("pagehide", resetTouchControls);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) resetTouchControls();
   });
 
   const keyboard = {
