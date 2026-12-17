@@ -363,16 +363,15 @@ document.getElementById("closeScores").onclick = () => {
       }
     }
 
-    if(invincible===0) {
-      for(const a of asteroids) {
-        if(distance(ship,a)<a.r+8) {
-          lives--;
+    if(lives<=0) {
+  playing=false;
 
-          if(lives<=0) {
-            playing=false;
-            document.getElementById("message").textContent =
-              "GAME OVER! Final score: "+score;
-          } else {
+  document.getElementById("message").textContent =
+    "GAME OVER! Final score: "+score;
+
+  saveHighScore();
+  showHighScores();
+} else {
             resetShip();
           }
           break;
