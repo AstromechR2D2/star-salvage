@@ -273,52 +273,80 @@ document.getElementById("closeScores").onclick = () => {
   document.getElementById("start").addEventListener("click", startGame);
 
   // Improved iPhone touch controls
-  const activeTouches = new Map();
+  // STAR SALVAGE - IPHONE CONTROL SYSTEM
 
-  document.querySelectorAll("[data-control]").forEach(button => {
-    const key = button.dataset.control;
+const activeTouches = new Map();
+const gameButtons = document.querySelectorAll("[data-control]");
 
-    button.addEventListener("pointerdown", e => {
-      e.preventDefault();
+function updateTouchControls() {
+  for (const key of Object.keys(controls)) {
+    controls[key] = [...activeTouches.values()].includes(key);
+  }
+}
 
-      activeTouches.set(e.pointerId, key);
-      controls[key] = true;
+function releaseTouch(e) {
+  if (!activeTouches.has(e.pointerId)) return;
 
+  activeTouches.delete(e.pointerId);
+  updateTouchControls();
+}
+
+function resetTouchControls() {
+  activeTouches.clear();
+
+  Object.keys(controls).forEach(key => {
+    controls[key] = false;
+  });
+}
+
+gameButtons.forEach(button => {
+  const key = button.dataset.control;
+
+  button.addEventListener("pointerdown", e => {
+    e.preventDefault();
+
+    activeTouches.set(e.pointerId, key);
+    updateTouchControls();
+
+    try {
       button.setPointerCapture(e.pointerId);
-    });
+    } catch (error) {
+      // Continue even if pointer capture is unavailable
+    }
   });
 
-  function releaseTouch(e) {
-    const key = activeTouches.get(e.pointerId);
+  button.addEventListener("pointerup", releaseTouch);
+  button.addEventListener("pointercancel", releaseTouch);
+  button.addEventListener("lostpointercapture", releaseTouch);
+});
 
-    if (key === undefined) return;
+window.addEventListener("pointerup", releaseTouch);
+window.addEventListener("pointercancel", releaseTouch);
 
-    activeTouches.delete(e.pointerId);
-
-    controls[key] =
-      [...activeTouches.values()].includes(key);
+// Safety reset when the last finger leaves the screen
+document.addEventListener("touchend", e => {
+  if (e.touches.length === 0) {
+    resetTouchControls();
   }
+});
 
-  window.addEventListener("pointerup", releaseTouch);
-  window.addEventListener("pointercancel", releaseTouch);
-
-  document.querySelectorAll("[data-control]").forEach(button => {
-    button.addEventListener("lostpointercapture", releaseTouch);
-  });
-
-  function resetTouchControls() {
-    activeTouches.clear();
-
-    Object.keys(controls).forEach(key => {
-      controls[key] = false;
-    });
+document.addEventListener("touchcancel", e => {
+  if (e.touches.length === 0) {
+    resetTouchControls();
   }
+});
 
-  window.addEventListener("blur", resetTouchControls);
-  window.addEventListener("pagehide", resetTouchControls);
+window.addEventListener("blur", resetTouchControls);
+window.addEventListener("pagehide", resetTouchControls);
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) resetTouchControls();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) resetTouchControls();
+});
+
+// Prevent long-press context menus
+document.getElementById("controls")
+  .addEventListener("contextmenu", e => {
+    e.preventDefault();
   });
 
   // Prevent context menus on game controls
