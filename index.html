@@ -312,4 +312,104 @@ small { color: #a9bbce; }
     refreshHUD();
   }
 
+    function draw() {
+    ctx.fillStyle="#050916";
+    ctx.fillRect(0,0,W,H);
+
+    // Stars
+    ctx.fillStyle="#557088";
+    for(let i=0;i<60;i++) {
+      ctx.fillRect((i*137)%W,(i*89)%H,2,2);
+    }
+
+    // Asteroids
+    for(const a of asteroids) {
+      ctx.save();
+      ctx.translate(a.x,a.y);
+      ctx.rotate(a.angle);
+
+      ctx.beginPath();
+      for(let i=0;i<10;i++) {
+        const angle=i*Math.PI*2/10;
+        const r=a.r*(0.88+0.12*Math.sin(i*7));
+        const x=Math.cos(angle)*r;
+        const y=Math.sin(angle)*r;
+
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+
+      ctx.closePath();
+      ctx.fillStyle="#35465d";
+      ctx.strokeStyle="#b9d7e8";
+      ctx.lineWidth=2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bullets
+    ctx.fillStyle="#80f4ff";
+    for(const b of bullets) {
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,3,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    // Spaceship
+    if(ship) {
+      ctx.save();
+      ctx.translate(ship.x,ship.y);
+      ctx.rotate(ship.angle);
+
+      ctx.globalAlpha =
+        invincible>0 && Math.floor(invincible*8)%2 ? 0.4 : 1;
+
+      ctx.beginPath();
+      ctx.moveTo(17,0);
+      ctx.lineTo(-11,11);
+      ctx.lineTo(-6,0);
+      ctx.lineTo(-11,-11);
+      ctx.closePath();
+
+      ctx.fillStyle="#177fba";
+      ctx.strokeStyle="#aaf8ff";
+      ctx.lineWidth=2;
+      ctx.fill();
+      ctx.stroke();
+
+      if(controls.thrust && playing) {
+        ctx.beginPath();
+        ctx.moveTo(-10,-5);
+        ctx.lineTo(-25,0);
+        ctx.lineTo(-10,5);
+        ctx.fillStyle="orange";
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function loop(time) {
+    const dt=lastTime
+      ? Math.min((time-lastTime)/1000,0.04)
+      : 0.016;
+
+    lastTime=time;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  resetShip();
+  refreshHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+
+  
+
   
