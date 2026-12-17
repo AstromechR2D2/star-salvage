@@ -378,22 +378,29 @@ document.getElementById("closeScores").onclick = () => {
       }
     }
 
-    if(lives<=0) {
-  playing=false;
+       // Check whether the spaceship hits an asteroid
+    if(invincible===0) {
+      for(const a of asteroids) {
+        if(distance(ship,a)<a.r+8) {
+          lives--;
 
-  document.getElementById("message").textContent =
-    "GAME OVER! Final score: "+score;
+          if(lives<=0) {
+            playing=false;
 
-  saveHighScore();
-  showHighScores();
-} else {
+            document.getElementById("message").textContent =
+              "GAME OVER! Final score: "+score;
+
+            saveHighScore();
+            showHighScores();
+
+          } else {
             resetShip();
           }
+
           break;
         }
       }
     }
-
     if(playing && asteroids.length===0) {
       wave++;
       newWave();
